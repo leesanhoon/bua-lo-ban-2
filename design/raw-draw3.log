@@ -1,0 +1,41 @@
+URL https://gemini.google.com/app
+TEMP_CHAT on
+MODEL_PICK_FAILED TimeoutError Locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("[role=menuitem], [role=menuitemradio], butto
+saved /home/leesanhoon/douyin-vi/work/gemini/i_goigao_d477c73f_405525_1.png 3267463
+saved /home/leesanhoon/projects/bua-lo-ban-2/design/raw/i_goigao.png account gemini_profile
+-rw-rw-r-- 1 leesanhoon leesanhoon 3267463 Dec 22 10:21 /home/leesanhoon/projects/bua-lo-ban-2/design/raw/i_goigao.png
+URL https://gemini.google.com/app
+TEMP_CHAT on
+MODEL_PICK_FAILED TimeoutError Locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("[role=menuitem], [role=menuitemradio], butto
+saved /home/leesanhoon/douyin-vi/work/gemini/i_trau_dec297c3_406996_1.png 3142362
+saved /home/leesanhoon/projects/bua-lo-ban-2/design/raw/i_trau.png account gemini_profile
+-rw-rw-r-- 1 leesanhoon leesanhoon 3142362 Dec 22 10:24 /home/leesanhoon/projects/bua-lo-ban-2/design/raw/i_trau.png
+URL https://gemini.google.com/app
+TEMP_CHAT on
+MODEL_PICK_FAILED TimeoutError Locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("[role=menuitem], [role=menuitemradio], butto
+saved /home/leesanhoon/douyin-vi/work/gemini/i_trauchay_95782009_408520_1.png 2980253
+saved /home/leesanhoon/projects/bua-lo-ban-2/design/raw/i_trauchay.png account gemini_profile
+-rw-rw-r-- 1 leesanhoon leesanhoon 2980253 Dec 22 10:27 /home/leesanhoon/projects/bua-lo-ban-2/design/raw/i_trauchay.png
+URL https://gemini.google.com/app
+TEMP_CHAT on
+MODEL_PICK_FAILED TimeoutError Locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("[role=menuitem], [role=menuitemradio], butto
+saved /home/leesanhoon/douyin-vi/work/gemini/i_gochay_2780ed1b_410147_1.png 3018081
+saved /home/leesanhoon/projects/bua-lo-ban-2/design/raw/i_gochay.png account gemini_profile
+-rw-rw-r-- 1 leesanhoon leesanhoon 3018081 Dec 22 10:30 /home/leesanhoon/projects/bua-lo-ban-2/design/raw/i_gochay.png
+URL https://gemini.google.com/app
+TEMP_CHAT on
+MODEL_PICK_FAILED TimeoutError Locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("[role=menuitem], [role=menuitemradio], butto
+saved /home/leesanhoon/douyin-vi/work/gemini/i_tre_3ff398a7_412296_1.png 2998123
+saved /home/leesanhoon/projects/bua-lo-ban-2/design/raw/i_tre.png account gemini_profile
+-rw-rw-r-- 1 leesanhoon leesanhoon 2998123 Dec 22 10:33 /home/leesanhoon/projects/bua-lo-ban-2/design/raw/i_tre.png
+DONE3

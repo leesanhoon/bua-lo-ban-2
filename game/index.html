@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bùa Lỗ Ban 2: Thợ Cả — Game kinh dị Việt Nam</title>
+<meta name="description" content="Game kinh dị giải đố 2D: năm 1946, vào vai người thợ cả đã đặt bảy lá bùa trong ngôi nhà mình dựng.">
+<meta property="og:title" content="Bùa Lỗ Ban 2: Thợ Cả — Game kinh dị Việt Nam">
+<meta property="og:description" content="Năm 1946. Bốn mươi đồng tiền công. Vì sao người thợ mộc đặt bảy lá bùa.">
+<meta property="og:image" content="https://bualoban2.tanninh.id.vn/img/cover.webp">
+<link rel="icon" href="img/favicon.png">
+<script>if(location.protocol==='http:'&&location.hostname==='bualoban2.tanninh.id.vn')location.replace('https://'+location.host+location.pathname+location.search+location.hash)</script>
+<link rel="preload" href="fonts/be-vietnam-pro-vietnamese-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css?v=__V__">
+<link rel="stylesheet" href="style.css?v=__V__">
+<link rel="stylesheet" href="polish.css?v=__V__">
+</head>
+<body data-scene="title">
+<div id="stage">
+  <canvas id="cv"></canvas>
+
+  <div id="title">
+    <div class="logo"><h1>Bùa Lỗ Ban 2 <span>Thợ Cả</span></h1><p>Game kinh dị giải đố, 6 chương, 3 kết thúc. Năm 1946, bạn là người thợ mộc đã đặt bảy lá bùa.</p></div>
+    <div class="tbtns">
+      <button id="bCont" class="btn">Chơi tiếp</button>
+      <button id="bNew" class="btn primary">Bắt đầu</button>
+    </div>
+    <div class="twarn">Nên đeo tai nghe, chơi trong phòng tối · Truyện hư cấu, có cảnh mất người thân · <a href="https://bualoban.tanninh.id.vn">Chơi phần 1</a> <span id="tEnds"></span></div>
+  </div>
+
+  <div id="cine"></div>
+  <div id="roomName"></div>
+  <div id="hint"></div>
+  <div id="goal"></div>
+
+  <div id="hud">
+    <div id="inv"></div>
+    <button id="btnMenu" class="ibtn" aria-label="Menu">☰</button>
+  </div>
+
+  <div id="dlg"><div id="dlgPor"></div><div class="dlgBody"><div id="dlgWho"></div><div id="dlgText"></div></div><div class="more">▼</div></div>
+
+  <div id="reader" class="modal"><div class="mbox">
+    <div id="readerBody"></div>
+    <div id="readerNav"><button id="rPrev" class="btn">◀ Trang trước</button><button id="rNext" class="btn">Trang sau ▶</button></div>
+    <button id="rClose" class="btn close">Đóng</button>
+  </div></div>
+
+  <div id="lock" class="modal"><div class="mbox">
+    <h2 id="lockTitle">Ổ khoá</h2><p class="sub" id="lockSub"></p>
+    <div id="wheels"></div>
+    <div class="row"><button id="lockX" class="btn">Thôi</button><button id="lockOk" class="btn primary">Mở</button></div>
+  </div></div>
+
+  <div id="beam" class="modal"><div class="mbox">
+    <h2 id="beamTitle">Đo bằng thước</h2><p class="sub" id="beamSub"></p>
+    <div class="beamwood"><div id="notches"></div></div>
+    <div class="row"><button id="beamX" class="btn">Thôi</button></div>
+  </div></div>
+
+  <div id="menu" class="modal"><div class="mbox small">
+    <h2>Tạm dừng</h2>
+    <p id="menuGoal" class="goaltxt"></p>
+    <button id="mResume" class="btn primary">Chơi tiếp</button>
+    <button id="mute" class="btn">Âm thanh: bật</button>
+    <button id="mTitle" class="btn">Về màn hình chính (đã tự lưu)</button>
+    <p class="sub">Phím: chuột để đi và xem · Space giữ để thấy chỗ xem được · E xem vật gần nhất · M tắt tiếng · Esc menu</p>
+  </div></div>
+
+  <div id="choice" class="modal"><div class="mbox">
+    <h2>Món thứ bảy</h2>
+    <p class="sub" id="choiceHave"></p>
+    <div class="choices">
+      <button class="btn" data-end="du">Ném cây thước xuống sông. Không để lại đường gỡ.</button>
+      <button class="btn" data-end="buong">Quay vào nhà, gỡ hết những gì đã đặt.</button>
+      <button class="btn primary" data-end="khac">Khắc bảy câu lên thước, cho người chịu đi tìm.</button>
+    </div>
+    <div class="row"><button id="choiceX" class="btn">Chưa, để tôi nghĩ thêm</button></div>
+  </div></div>
+
+  <div id="endCard" class="modal"><div class="mbox">
+    <small id="endTag"></small><h2 id="endH"></h2>
+    <p id="endText"></p>
+    <p class="sub" id="endStats"></p>
+    <p class="sub" id="endHint"></p>
+    <div class="row"><button id="endRetry" class="btn">Chọn lại ở bến sông</button><button id="endTitle" class="btn primary">Về màn hình chính</button></div>
+  </div></div>
+</div>
+<script src="audio.js?v=__V__"></script>
+<script src="data.js?v=__V__"></script>
+<script src="game.js?v=__V__"></script>
+</body>
+</html>

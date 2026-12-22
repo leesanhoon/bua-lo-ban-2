@@ -1,0 +1,17 @@
+URL https://gemini.google.com/app
+TEMP_CHAT on
+MODEL_PICK_FAILED TimeoutError Locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("[role=menuitem], [role=menuitemradio], butto
+saved /home/leesanhoon/douyin-vi/work/gemini/lanh_ngu_38897c77_415426_1.png 3232504
+saved /home/leesanhoon/projects/bua-lo-ban-2/design/raw/lanh_ngu.png account gemini_profile
+-rw-rw-r-- 1 leesanhoon leesanhoon 3232504 Dec 22 10:38 /home/leesanhoon/projects/bua-lo-ban-2/design/raw/lanh_ngu.png
+URL https://gemini.google.com/app
+TEMP_CHAT on
+MODEL_PICK_FAILED TimeoutError Locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("[role=menuitem], [role=menuitemradio], butto
+saved /home/leesanhoon/douyin-vi/work/gemini/tam_ngu_4ea268b9_416718_1.png 2568008
+saved /home/leesanhoon/projects/bua-lo-ban-2/design/raw/tam_ngu.png account gemini_profile
+-rw-rw-r-- 1 leesanhoon leesanhoon 2568008 Dec 22 10:39 /home/leesanhoon/projects/bua-lo-ban-2/design/raw/tam_ngu.png
+DONE4
