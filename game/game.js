@@ -664,7 +664,7 @@
     get scene() { return scene; }, get state() { return S; }, get busy() { return busy; }, get player() { return P; }, LOG,
     // kiểm tra dáng: giữ nhân vật ở một pha bước (walk = góc, rad) để chụp ảnh
     pose(walk) { P.walk = walk; P.tx = P.x + 0.0001 + 3 * P.face; P.freeze = true; },
-    set fast(v) { fast = v; }, press,
+    set fast(v) { fast = v; }, press, W, H, hit, spotList: () => spots(), get wheelCfg() { return wheelCfg; }, // cho tools/real-ui.cjs
     // bot: đi tới & tương tác một điểm (đợi xong)
     async act(id, item) {
       const s = spots().find((q) => q.id === id); if (!s) throw new Error('no spot ' + id + ' in ' + S.room);

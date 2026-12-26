@@ -5,7 +5,8 @@ const root = os.homedir() + '/.cache/ms-playwright'; const d = fs.readdirSync(ro
 const sub = fs.readdirSync(path.join(root, d)).find((x) => x.startsWith('chrome-')); const exe = path.join(root, d, sub, 'chrome-headless-shell');
 (async () => {
   const b = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
-  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); const errs = [];
+  const touch = process.argv[4] === 'phone';
+  const p = await (await b.newContext(touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : { viewport: { width: 1920, height: 1080 } })).newPage(); const ui = require('./real-ui.cjs')(p, touch); const errs = [];
   p.on('pageerror', (e) => errs.push('page ' + e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push('console ' + m.text()); });
   p.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
   await p.goto(url); await p.waitForTimeout(2500); await p.screenshot({ path: out + '/01-title.png' });
@@ -25,12 +26,12 @@ const sub = fs.readdirSync(path.join(root, d)).find((x) => x.startsWith('chrome-
   for (const s of steps) {
     if (!['beam', 'wheels', 'choose', 'end', 'close'].includes(s[0])) await idle();
     const st = await p.evaluate(() => `ch${game.ch} ${game.state.room} | ${game.state.inv.join(',')}`); console.log(JSON.stringify(s), st);
-    if (s[0] === 'act') await p.evaluate((i) => game.act(i), s[1]);
-    if (s[0] === 'item') await p.evaluate((i) => game.item(i), s[1]);
-    if (s[0] === 'beam') { await on('beam'); await p.evaluate((n) => game.beam(n), s[1]); }
-    if (s[0] === 'wheels') { await on('lock'); await p.evaluate((c) => game.wheels(c), s[1]); }
+    if (s[0] === 'act') await ui.act(s[1]);
+    if (s[0] === 'item') await ui.item(s[1]);
+    if (s[0] === 'beam') { await on('beam'); await ui.beam(s[1]); }
+    if (s[0] === 'wheels') { await on('lock'); await ui.wheels(s[1]); }
     if (s[0] === 'close') await p.click('#lockX');
-    if (s[0] === 'choose') { await on('choice'); await p.evaluate((k) => game.choose(k), s[1]); }
+    if (s[0] === 'choose') { await on('choice'); await ui.choose(s[1]); }
     if (s[0] === 'ch') { const c = await p.evaluate(() => game.ch); if (c !== s[1]) throw new Error(`cần chương ${s[1]}, đang ${c}`); }
     if (s[0] === 'shot') { await p.evaluate(() => { game.fast = false; }); await p.waitForTimeout(1100); await p.screenshot({ path: `${out}/${s[1]}.png` }); await p.evaluate(() => { game.fast = true; }); }
     if (s[0] === 'end') { await on('endCard'); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/${s[1]}.png` }); if (!s[2]) await p.click('#endRetry'); }
