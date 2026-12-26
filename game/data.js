@@ -249,7 +249,7 @@ const ROOMS = {
           await placed(G, 'p2'); } } },
       { id: 'raBep', name: 'Ra bếp', x: 60, y: 430, w: 200, h: 490, wx: 250, door: true, act: (G) => G.go('bep', 1620) },
       { id: 'raBuong', name: 'Vào buồng', x: 1680, y: 430, w: 200, h: 490, wx: 1690, door: true, act: (G) => G.go('buong', 260) },
-      { id: 'raSan', name: 'Ra sân', x: 860, y: 990, w: 200, h: 80, wx: 960, door: true, arrow: 'down', act: (G) => { G.sfx('door'); return G.go(out(G), 880); } },
+      { id: 'raSan', name: 'Ra sân', x: 1400, y: 770, w: 240, h: 170, wx: 1520, door: true, always: true, arrow: 'down', act: (G) => { G.sfx('door'); return G.go(out(G), 880); } },
     ],
   },
 
