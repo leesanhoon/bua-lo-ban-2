@@ -20,15 +20,18 @@ const sub = fs.readdirSync(path.join(root, d)).find((x) => x.startsWith('chrome-
     shot('09-sanmua'), ...A('cuaDem'), beam(5), ...A('cuaDem', 'banthoto', 'ngach', 'raBep', 'thang', 'cotCai'), beam(2), ...A('cotCai'), beam(6), ...A('xuong', 'raGT', 'ngach', 'raBuong'), shot('10-buong-dem'), ...A('giuong'), beam(3), ...A('giuong'), beam(7), ch(5),
     ...A('raGT2', 'raBep', 'cho', 'raGT', 'raSan', 'raKho'), wh(1, 9, 4, 6), ...A('raKho'), shot('11-kho'), ...A('hop'), wh(3, 3), ...A('hop'), beam(7), ...A('hop'), beam(2), ...A('raSan2', 'raVuon'), shot('12-vuon'), ...A('dKhai', 'dLanh', 'dTam'), ch(6),
     ...A('raVuon', 'raBen'), shot('13-ben'), ...A('cau'), ['choose', 'khac'], ...A('raVuon2', 'raSan3', 'cuaDem', 'raBuong', 'giuong', 'noi'), shot('13b-buong-trau'), ...A('raGT2', 'raSan', 'raVuon', 'raBen'),
-    ...A('cau'), ['choose', 'du'], ['end', '14-end-du'], ...A('cau'), ['choose', 'buong'], ['end', '15-end-buong'], ...A('cau'), ['choose', 'khac'], ['end', '16-end-khac', 1],
+    ...A('cau'), ['choose', 'du'], ...A('raNgoai', 'aKhai', 'aTam', 'aLanh'), shot('14a-gtsau'), ...A('aMinh', 'raNgoai'), ['end', '14-end-du'],
+    ...A('cau'), ['choose', 'buong'], ...A('dTam', 'raSan3', 'raKho', 'hop', 'raSan2', 'cuaDem', 'ngachGo', 'raBep', 'cho', 'thang', 'cotCai', 'xuong', 'raGT', 'raBuong', 'giuong'), ['end', '15-end-buong'],
+    ...A('cau'), ['choose', 'khac'], ...A('vach'), ['carve'], shot('16a-ben'), ...A('doi'), ['end', '16-end-khac', 1],
   ];
   await p.evaluate(() => { game.fast = true; game.start(false); });
   for (const s of steps) {
-    if (!['beam', 'wheels', 'choose', 'end', 'close'].includes(s[0])) await idle();
+    if (!['beam', 'wheels', 'choose', 'end', 'close', 'carve'].includes(s[0])) await idle();
     const st = await p.evaluate(() => `ch${game.ch} ${game.state.room} | ${game.state.inv.join(',')}`); console.log(JSON.stringify(s), st);
     if (s[0] === 'act') await ui.act(s[1]);
     if (s[0] === 'item') await ui.item(s[1]);
-    if (s[0] === 'beam') { await on('beam'); await ui.beam(s[1]); }
+    if (s[0] === 'carve') { await on('carve'); await ui.carve(); await p.screenshot({ path: out + '/carve.png' }); if (touch) await p.tap('#carveOk'); else await p.click('#carveOk'); }
+    if (s[0] === 'beam') { await on('beam'); if (await p.evaluate(() => document.getElementById('beam').classList.contains('flip'))) await p.screenshot({ path: out + '/beam-flip.png' }); await ui.beam(s[1]); }
     if (s[0] === 'wheels') { await on('lock'); await ui.wheels(s[1]); }
     if (s[0] === 'close') await p.click('#lockX');
     if (s[0] === 'choose') { await on('choice'); await ui.choose(s[1]); }

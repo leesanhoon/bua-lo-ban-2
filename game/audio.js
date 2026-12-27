@@ -7,12 +7,12 @@ const SFX = (() => {
     wood: 'sfx_creak_floor_3', knock3: 'sfx_knock3', drip: 'sfx_drip', lid: 'sfx_lid', steps: 'sfx_steps_upstairs',
     whisper: 'sfx_whisper_1', whisper2: 'sfx_whisper_2', match: 'sfx_match', slam: 'sfx_door_slam', dog: 'sfx_dog_bark',
     page: 'sfx_page', count: 'sfx_gong', bell: 'sfx_bell', mo: 'sfx_mo', breath: 'sfx_breath', sigh: 'sfx_sigh',
-    door: 'sfx_door_creak', bowl: 'sfx_bowl',
+    door: 'sfx_door_creak', bowl: 'sfx_bowl', rooster: 'sfx_rooster', carve: 'sfx_carve', row: 'sfx_row',
   };
   const LOOPS = {
     crickets: 'amb_night_crickets', frogs: 'amb_night_frogs', room: 'amb_house_room', hwind: 'amb_house_wind',
     awind: 'amb_attic_wind', rain: 'amb_rain_roof', well: 'amb_well_drip', fire: 'loop_fire', lamp: 'loop_lamp',
-    dread1: 'mus_dread_1', dread2: 'mus_dread_2',
+    dread1: 'mus_dread_1', dread2: 'mus_dread_2', sad: 'mus_ending',
   };
   // lớp âm nền của từng khu: [tên loop, âm lượng]
   const AMB = {
@@ -24,6 +24,7 @@ const SFX = (() => {
     river: [['frogs', 0.5], ['well', 0.22], ['dread2', 0.3]],
     rain: [['rain', 0.55], ['room', 0.3], ['dread1', 0.3]],
   };
+  AMB.dawn = [['sad', 0.5], ['frogs', 0.15]]; AMB.ending = [['sad', 0.7]];
   const STEPS = { wood: ['sfx_step_wood_1', 'sfx_step_wood_2', 'sfx_step_wood_3', 'sfx_step_wood_4'], dirt: ['sfx_step_dirt_1', 'sfx_step_dirt_2', 'sfx_step_dirt_3', 'sfx_step_dirt_4'] };
 
   function load(name) {

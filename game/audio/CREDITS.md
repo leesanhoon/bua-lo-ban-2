@@ -48,3 +48,8 @@ Processing: Freesound HQ preview (mp3) → leading silence trimmed (one-shots), 
 | sfx_unlock.ogg | 2.3s | unlock_door.wav | fuzzpapi | CC0 1.0 | https://freesound.org/people/fuzzpapi/sounds/147347/ |  |
 | sfx_whisper_1.ogg | 3.5s | Creepy Whispering | RaspberryTickle | CC0 1.0 | https://freesound.org/people/RaspberryTickle/sounds/234044/ |  |
 | sfx_whisper_2.ogg | 12.0s | Four_Voices_Whispering_6_wEcho.wav | geoneo0 | CC0 1.0 | https://freesound.org/people/geoneo0/sounds/193818/ |  |
+
+| sfx_rooster.ogg | | Rooster crow | jsbarrett | CC0 1.0 | https://freesound.org/people/jsbarrett/sounds/200339/ | ending |
+| sfx_carve.ogg | | R17-45-Wood Carving.wav | craigsmith | CC0 1.0 | https://freesound.org/people/craigsmith/sounds/481852/ | ending |
+| sfx_row.ogg | | Paddles rowing on a calm water stream | brunoboselli | CC0 1.0 | https://freesound.org/people/brunoboselli/sounds/249707/ | ending |
+| mus_ending.ogg | | Airy sad drone (memories) | xkeril | CC0 1.0 | https://freesound.org/people/xkeril/sounds/677071/ | ending |

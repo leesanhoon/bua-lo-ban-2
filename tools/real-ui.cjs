@@ -36,6 +36,18 @@ module.exports = (p, touch) => {
       await tapSel('#lockOk'); await settle();
     },
     async beam(n) { await tapSel(`#notches .notch:nth-child(${n})`); await settle(); },
+    // kéo dao qua từng dòng bằng chuột / ngón tay thật
+    async carve() {
+      const cdp = touch ? await p.context().newCDPSession(p) : null;
+      for (let i = 0; i < 7; i++) {
+        const b = await p.locator('#carveLines .cl .ghost').nth(i).boundingBox(), y = b.y + b.height / 2, X = (f) => b.x + b.width * f;
+        const ev = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+        if (touch) await ev('touchStart', X(0.02)); else { await p.mouse.move(X(0.02), y); await p.mouse.down(); }
+        for (let k = 1; k <= 20; k++) { if (touch) await ev('touchMove', X(k / 20)); else await p.mouse.move(X(k / 20), y); await p.waitForTimeout(8); }
+        if (touch) await ev('touchEnd'); else await p.mouse.up();
+        const n = await p.evaluate(() => game.state.flags.carve || 0); if (n !== i + 1) throw new Error(`khắc dòng ${i + 1}: mới được ${n}`);
+      }
+    },
     async choose(k) { await tapSel(`#choice [data-end="${k}"]`); await p.waitForTimeout(40); },
   };
 };

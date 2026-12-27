@@ -160,24 +160,51 @@
   $('lockX').onclick = (e) => { e.stopPropagation(); $('lock').classList.remove('on'); };
 
   // ---------- đo bằng thước (8 vết khắc) ----------
+  // cfg.flip: thước đặt ngược. Hiện luôn cây thước đã lật phía trên các vết khắc, không đánh số để khỏi lẫn với số trên thước.
   function openBeam(cfg) {
     $('beamTitle').textContent = cfg.title; $('beamSub').textContent = cfg.sub;
-    $('beam').classList.add('on');
+    $('beam').classList.add('on'); $('beam').classList.toggle('flip', !!cfg.flip);
+    $('beamRuler').innerHTML = cfg.flip ? `<div class="ends"><span>◀ Đuôi thước</span><span>Đầu thước ▶</span></div><div class="ruler">${[...CUNG].reverse().map((c) => `<div class="cung ${c.good ? 'good' : 'bad'}"><span>${c.n}</span></div>`).join('')}</div>` : '';
     const row = $('notches'); row.innerHTML = '';
     for (let i = 0; i < 8; i++) {
-      const b = document.createElement('button'); b.className = 'notch'; b.textContent = i + 1;
+      const b = document.createElement('button'); b.className = 'notch'; b.textContent = cfg.flip ? '' : i + 1; b.setAttribute('aria-label', cfg.flip ? 'Vết khắc dưới cung ' + CUNG[7 - i].n : 'Vạch ' + (i + 1));
       b.onclick = (e) => { e.stopPropagation(); $('beam').classList.remove('on'); run(() => (i === cfg.answer ? cfg.ok(G) : cfg.wrong(G))); };
       row.appendChild(b);
     }
   }
   $('beamX').onclick = (e) => { e.stopPropagation(); $('beam').classList.remove('on'); };
 
+  // ---------- khắc bảy câu: kéo dao theo từng dòng (chuột, chạm, hoặc giữ phím → / Space) ----------
+  let carve = null;
+  function openCarve(done) {
+    carve = { done, i: Math.min(RIDDLES.length, S.flags.carve || 0), p: 0, down: false, t: 0 };
+    $('carveLines').innerHTML = RIDDLES.map((t) => `<div class="cl"><span class="ghost">${t}</span><span class="cut" aria-hidden="true">${t}</span></div>`).join('');
+    $('carve').classList.add('on'); $('carveNote').textContent = carve.i ? CARVE_NOTES[carve.i - 1] : 'Đặt dao ở đầu dòng, kéo sang phải để khắc.'; paintCarve();
+  }
+  function paintCarve() {
+    [...$('carveLines').children].forEach((el, k) => { const p = k < carve.i ? 1 : k === carve.i ? carve.p : 0;
+      el.classList.toggle('now', k === carve.i); el.querySelector('.cut').style.clipPath = `inset(-10% ${(1 - p) * 100}% -10% 0)`; el.style.setProperty('--p', p * 100 + '%'); });
+    $('carveOk').disabled = carve.i < RIDDLES.length;
+  }
+  function carveTo(p) {
+    if (!carve || carve.i >= RIDDLES.length || p <= carve.p) return;
+    carve.p = Math.min(1, p); const now = performance.now(); if (now - carve.t > 420) { carve.t = now; SFX.play('carve'); }
+    if (carve.p > 0.97) { SFX.play('wood'); $('carveNote').textContent = CARVE_NOTES[carve.i]; carve.i++; carve.p = 0; carve.down = false; S.flags.carve = carve.i; save(); }
+    paintCarve();
+  }
+  const carveAt = (e) => { const el = $('carveLines').children[carve.i]; if (!el) return null; const b = el.querySelector('.ghost').getBoundingClientRect(), r = el.getBoundingClientRect(); return { p: (e.clientX - b.left) / b.width, on: e.clientY > r.top - r.height * 0.4 && e.clientY < r.bottom + r.height * 0.4 }; };
+  $('carveLines').addEventListener('pointerdown', (e) => { if (!carve) return; const a = carveAt(e); if (a && a.on && a.p < carve.p + 0.15) { carve.down = true; $('carveLines').setPointerCapture(e.pointerId); carveTo(a.p); } });
+  $('carveLines').addEventListener('pointermove', (e) => { if (!carve || !carve.down) return; const a = carveAt(e); if (a && a.on && a.p < carve.p + 0.3) carveTo(a.p); });
+  for (const ev of ['pointerup', 'pointercancel']) $('carveLines').addEventListener(ev, () => { if (carve) carve.down = false; });
+  $('carveX').onclick = (e) => { e.stopPropagation(); $('carve').classList.remove('on'); carve = null; };
+  $('carveOk').onclick = (e) => { e.stopPropagation(); const f = carve.done; $('carve').classList.remove('on'); carve = null; run(() => f(G)); };
+
   // ---------- lựa chọn cuối (bến sông) ----------
   function openChoice() { $('choiceHave').textContent = choiceNote(G); $('choice').classList.add('on'); }
   document.querySelectorAll('#choice [data-end]').forEach((b) => b.onclick = (e) => {
     e.stopPropagation(); const k = b.dataset.end; $('choice').classList.remove('on');
     const miss = choiceBlock(G, k); if (miss) return run(() => say([ME, miss]));
-    run(() => finalEnding(k));
+    run(async () => { S.snap = JSON.parse(JSON.stringify({ flags: S.flags, inv: S.inv })); S.fin = k; setGoal(false); await ENDINGS[k].begin(G); hint(ENDINGS[k].goal, 7000); });
   });
   $('choiceX').onclick = (e) => { e.stopPropagation(); $('choice').classList.remove('on'); };
 
@@ -204,7 +231,7 @@
       if (ROOMS[r].onEnter) await ROOMS[r].onEnter(G);
     },
     useOn: async (item, spotId) => { const s = room().spots.find((q) => q.id === spotId); if (s && s.use && s.use[item]) await s.use[item](G); },
-    openBeam,
+    openBeam, openCarve, frame: drawFrame, finish: (k) => finalEnding(k), fin: () => S.fin || null, hint: (t) => hint(t, 3000), empty: () => { S.inv = []; sel = null; SFX.setLamp(false); renderInv(); },
     scare: async (kind) => { scareImg = kind; scareT = 0; SFX.play('drone'); await sleep(fast ? 0 : 2300); scareImg = null; },
     drawLadder, drawLamp, drawRuler,
   };
@@ -238,6 +265,7 @@
   $('stage').addEventListener('click', (e) => {
     SFX.init();
     if ($('dlg').classList.contains('on')) return advance();
+    if ($('cine').classList.contains('on')) { nextLine = true; return; }
     if (e.target === cv) clickWorld(toWorld(e));
   });
   addEventListener('keydown', (e) => { if ($('lock').classList.contains('on')) lockKey(e); press(e.code); });
@@ -252,6 +280,7 @@
       if (code === 'ArrowRight') $('rNext').click(); if (code === 'ArrowLeft') $('rPrev').click(); return;
     }
     if ($('lock').classList.contains('on') || $('beam').classList.contains('on') || $('choice').classList.contains('on')) { if (code === 'Escape') { $('lock').classList.remove('on'); $('beam').classList.remove('on'); $('choice').classList.remove('on'); } return; }
+    if ($('carve').classList.contains('on')) { if (code === 'Escape') $('carveX').click(); if (code === 'ArrowRight' || code === 'Space') carveTo(carve.p + 0.05); return; }
     if ($('endCard').classList.contains('on')) return;
     if ($('dlg').classList.contains('on')) { if (code === 'Enter' || code === 'Space' || code === 'KeyE') advance(); return; }
     if (code === 'KeyM') { $('mute').textContent = SFX.toggle() ? 'Âm thanh: tắt' : 'Âm thanh: bật'; return; }
@@ -265,9 +294,10 @@
     }
   }
   function toggleMenu(force) { const m = $('menu'); const on = force !== undefined ? force : !m.classList.contains('on'); m.classList.toggle('on', on);
-    if (on && S) { const c = CHAPTERS[S.ch || 1]; $('menuGoal').innerHTML = `<b>Chương ${S.ch || 1} · ${c.name}</b><br>${c.goal}`; } }
+    if (on && S) { const c = chapNow(); $('menuGoal').innerHTML = `<b>Chương ${S.ch || 1} · ${c.name}</b><br>${c.goal}`; } }
+  const chapNow = () => { const c = CHAPTERS[S.ch || 1]; return S.fin ? { name: c.name, goal: ENDINGS[S.fin].goal } : c; };
   function setGoal(flash) {
-    if (!S) return; const n = S.ch || 1, c = CHAPTERS[n];
+    if (!S) return; const n = S.ch || 1, c = chapNow();
     $('goal').innerHTML = `<b>Chương ${n}/${Object.keys(CHAPTERS).length} · ${c.name}</b>`; $('goal').title = c.goal;
     if (flash) hint(c.goal, 6000);
   }
@@ -277,7 +307,7 @@
   $('btnMenu').onclick = (e) => { e.stopPropagation(); toggleMenu(); };
 
   // ---------- title / intro / ending ----------
-  let skipCine = false;
+  let skipCine = false, nextLine = false;
   function toTitle() {
     scene = 'title'; document.body.dataset.scene = 'title';
     $('bCont').style.display = localStorage.getItem(SAVE) ? '' : 'none';
@@ -289,19 +319,22 @@
   $('bCont').onclick = (e) => { e.stopPropagation(); SFX.init(); startGame(true); };
   async function cine(lines, cls) {
     const box = $('cine'); box.className = 'on ' + (cls || ''); skipCine = false;
-    for (const l of lines) {
-      if (skipCine) break;
-      box.innerHTML = `<p>${l}</p>`; await sleep(80); box.querySelector('p').classList.add('in');
-      const dur = fast ? 0 : 1400 + l.length * 45; const t0 = performance.now();
-      while (performance.now() - t0 < dur && !skipCine) await new Promise((r) => setTimeout(r, 50));
-      if (l.startsWith('“Một') ) SFX.play('count');
-      box.querySelector('p').classList.remove('in'); await sleep(600);
+    for (const line of lines) {
+      const l = line.t || line; if (skipCine) break;
+      if (line.img && IMG[line.img]) { box.classList.add('endimg'); box.style.backgroundImage = `url(${IMG[line.img].src})`; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; }
+      if (line.sfx) SFX.play(line.sfx);
+      box.innerHTML = `<p>${l}</p>`; nextLine = false; await sleep(80); box.querySelector('p').classList.add('in');
+      const dur = fast ? 0 : 1600 + l.length * 55; const t0 = performance.now();
+      while (performance.now() - t0 < dur && !skipCine && !nextLine) await new Promise((r) => setTimeout(r, 50));
+      box.querySelector('p').classList.remove('in'); await sleep(nextLine ? 250 : 700);
     }
+    box.style.backgroundImage = '';
     box.className = '';
   }
   async function startGame(cont) {
     let loaded = null; try { loaded = JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch (e) {}
     S = cont && loaded ? loaded : fresh();
+    if (S.fin && (S.room === 'ben' || [1, 2, 3, 4, 5, 6].every((n) => S.flags['r' + n]) || (S.flags.treo && S.room === 'bep'))) undoChoice(); // thoát đúng lúc chuyển cảnh: cho chọn lại, không để kẹt
     if (!S.ch) S.ch = S.flags.ch1_done ? 2 : 1;
     if (!cont) localStorage.removeItem(SAVE);
     sel = null; renderInv();
@@ -318,23 +351,25 @@
       await room().onEnter(G);
     });
   }
+  // trả mọi thứ về trước lúc chọn ở bến sông
+  function undoChoice() { if (S.snap) { S.flags = S.snap.flags; S.inv = S.snap.inv; } delete S.snap; delete S.fin; delete S.flags.carve; S.room = 'ben'; S.room_x = 620; }
   async function finalEnding(k) {
     const E = ENDINGS[k];
     if (E.sfx) SFX.play(E.sfx);
     await sleep(600);
     scene = 'end'; document.body.dataset.scene = 'end';
-    await cine(E.lines, 'endimg end-' + k);
+    SFX.setAmb('ending'); await cine(E.lines, 'endimg');
     const seen = endsSeen(); if (!seen.includes(k)) seen.push(k); localStorage.setItem(ENDS_KEY, JSON.stringify(seen));
     const mins = Math.max(1, Math.round((Date.now() - S.t0) / 60000));
     $('endTag').textContent = E.tag; $('endH').textContent = E.title; $('endText').textContent = E.text;
     $('endStats').textContent = `Thời gian: ${mins} phút · Kết thúc đã mở: ${seen.length}/3`;
     $('endHint').textContent = seen.length < 3 ? 'Còn kết thúc khác. Bấm “Chọn lại” để quay về bến sông, trước lúc quyết định.' : 'Bạn đã mở cả ba kết thúc. Cảm ơn đã chơi.';
-    S.flags.finished = 1;
+    undoChoice(); S.flags.finished = 1; $('endNext').style.display = k === 'khac' ? '' : 'none';
     localStorage.setItem(SAVE, JSON.stringify(S));
     $('endCard').className = 'modal on end-' + k;
   }
   $('endTitle').onclick = (e) => { e.stopPropagation(); $('endCard').classList.remove('on'); toTitle(); };
-  $('endRetry').onclick = (e) => { e.stopPropagation(); $('endCard').classList.remove('on'); $('cine').className = ''; scene = 'play'; document.body.dataset.scene = 'play'; P.x = P.tx = 620; fade = 1; fadeTo = 0; SFX.setAmb(room().amb); hint('Bến sông. Ra cuối cầu ván để chọn lại.', 4000); };
+  $('endRetry').onclick = (e) => { e.stopPropagation(); $('endCard').classList.remove('on'); $('cine').className = ''; scene = 'play'; document.body.dataset.scene = 'play'; P.x = P.tx = 620; fade = 1; fadeTo = 0; SFX.setAmb(room().amb); SFX.setLamp(S.inv.includes('denSang')); renderInv(); setGoal(false); hint('Bến sông. Ra cuối cầu ván để chọn lại.', 4000); };
   let fireT = 0;
 
   // ---------- drawing ----------
@@ -424,11 +459,11 @@
     const moving = Math.abs(P.tx - P.x) > 2 || P.freeze, sw = moving ? Math.sin(P.walk) : 0;
     // chân xoè thì người hạ xuống đúng bằng phần chân bị ngắn đi, để bàn chân luôn chạm sàn
     const drop = 250 * (1 - Math.cos(0.36 * sw)) * k, breath = moving ? 0 : Math.sin(T * 1.7) * 0.007;
-    ctx.save(); ctx.translate(P.x, floorY());
+    ctx.save(); if (room().ghost) ctx.globalAlpha = 0.5 + Math.sin(T * 1.1) * 0.08; ctx.translate(P.x, floorY());
     const sg = ctx.createRadialGradient(0, 0, 4, 0, 0, w * 0.6); sg.addColorStop(0, 'rgba(0,0,0,.62)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.save(); ctx.scale(1, 0.16); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, w * 0.6, 0, 7); ctx.fill(); ctx.restore();
     ctx.scale(P.face, 1); ctx.translate(0, drop); ctx.scale(1, 1 + breath);
-    ctx.filter = 'saturate(.85)';
+    ctx.filter = room().ghost ? 'saturate(.15) brightness(1.35)' : 'saturate(.85)';
     if (crouch) { const hh = im.height * k; ctx.drawImage(im, -w / 2, -hh, w, hh); }
     else { const ox = renderHero(im, sw, 0, lampOn); ctx.drawImage(PCV, -w / 2 - ox * k, -h, PCV.width * k, PCV.height * k); }
     ctx.filter = 'none';
@@ -490,7 +525,7 @@
   function flameStep(dt) { flameV += ((Math.random() - 0.5) * 2.2 - flameV * 3) * dt * 8; flame += flameV * dt; flame += (1 - flame) * dt * 2.5; flame = Math.max(0.9, Math.min(1.08, flame)); }
   function drawDark() {
     const r = room(); const lamp = S.inv.includes('denSang');
-    let d = Math.min(0.92, r.dark + 0.02); if (flick > 0) d = Math.min(0.98, d + flick * 0.3 * (Math.random() > 0.5 ? 1 : 0.2));
+    let d = Math.min(0.92, r.dark + 0.02); if (S.fin === 'buong') for (let i = 1; i < 7; i++) if (S.flags['r' + i]) d *= 0.93; // trời sáng dần theo số món đã gỡ if (flick > 0) d = Math.min(0.98, d + flick * 0.3 * (Math.random() > 0.5 ? 1 : 0.2));
     const lp = lampPos();
     const fl = flame - flick * 0.35 * Math.random();
     ctx.save();
@@ -561,9 +596,17 @@
   // vẽ lại một mảng của tranh nền đè lên trước (thanh chắn nôi che người nằm trong)
   function drawFront(x, y, w, h) { const im = IMG[room().bg]; if (im) ctx.drawImage(im, x, y, w, h, x, y, w, h); }
   // người đứng trong cảnh (Khải, Lành, Hạnh): thở nhẹ, có bóng dưới chân. dir = 1 nhìn phải, -1 nhìn trái
-  function drawNpc(name, x, h, dir) {
-    const im = IMG[name]; if (!im) return; const y = room().floor, k = 1 + Math.sin(T * 1.5 + x) * 0.004, w = im.width / im.height * h;
-    ctx.save(); ctx.translate(x, y);
+  // ảnh thờ: khung gỗ, ảnh cắt vừa khung
+  function drawFrame(c, name, x, y, w, h) {
+    c.save(); c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 16; c.shadowOffsetY = 6; c.fillStyle = '#2a170c'; c.fillRect(x, y, w, h); c.shadowColor = 'transparent';
+    c.strokeStyle = '#8a6a3c'; c.lineWidth = 2; c.strokeRect(x + 3, y + 3, w - 6, h - 6); const b = 9, iw = w - 2 * b, ih = h - 2 * b, im = IMG[name];
+    c.fillStyle = '#8b8677'; c.fillRect(x + b, y + b, iw, ih);
+    if (im) { const s = Math.min(im.width / iw, im.height / ih); c.filter = 'sepia(.35) brightness(.9)'; c.drawImage(im, (im.width - iw * s) / 2, 0, iw * s, ih * s, x + b, y + b, iw, ih); }
+    c.restore();
+  }
+  function drawNpc(name, x, h, dir, y = room().floor, alpha = 1) {
+    const im = IMG[name]; if (!im) return; const k = 1 + Math.sin(T * 1.5 + x) * 0.004, w = im.width / im.height * h;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y);
     ctx.save(); ctx.scale(1, 0.13); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.6); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, w * 0.6, 0, 7); ctx.fill(); ctx.restore();
     ctx.scale(dir, k); ctx.filter = 'brightness(.86)'; ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
   }
@@ -683,4 +726,10 @@
 
   toTitle(); requestAnimationFrame(frame);
   if (/[?&]fast=1/.test(location.search)) fast = true;
+  // ?ui=beam|carve|end: mở sẵn một hộp để quét giao diện (không lưu gì)
+  const ui = (/[?&]ui=(\w+)/.exec(location.search) || [])[1];
+  if (ui) { S = fresh(); $('title').style.display = 'none';
+    if (ui === 'beam') openBeam({ title: 'Nắp rương đồ nghề', sub: 'Thước đang đặt ngược như hình. Đóng chốt ngay dưới cung tai hoạ.', flip: true });
+    if (ui === 'carve') { S.flags.carve = 3; openCarve(() => {}); }
+    if (ui === 'end') { const E = ENDINGS.khac; $('endTag').textContent = E.tag; $('endH').textContent = E.title; $('endText').textContent = E.text; $('endStats').textContent = 'Thời gian: 20 phút'; $('endCard').className = 'modal on end-khac'; } }
 })();

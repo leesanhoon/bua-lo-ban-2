@@ -55,9 +55,6 @@
 #cine.endimg{background:#000 center/cover no-repeat;align-items:flex-end;padding-bottom:calc(120px*var(--u));animation:kb 40s linear both}
 #cine.endimg::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.85) 80%)}
 #cine.endimg p{position:relative;text-shadow:0 calc(2px*var(--u)) calc(10px*var(--u)) #000}
-#cine.end-du{background-image:url(img/end_du.webp)}
-#cine.end-buong{background-image:url(img/end_buong.webp)}
-#cine.end-khac{background-image:url(img/end_khac.webp)}
 @keyframes kb{from{background-size:100%}to{background-size:112%}}
 #endCard.end-du{background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.8)),url(img/end_du.webp) center/cover}
 #endCard.end-buong{background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.8)),url(img/end_buong.webp) center/cover}
@@ -68,3 +65,28 @@
 .logo h1 span{display:block;font-size:.5em;letter-spacing:.06em;color:#c98f5a;margin-top:.1em}
 .twarn a{color:#d9b98a}
 .twarn,.twarn a{color:#f3e4c4;opacity:1;text-shadow:0 1px 3px #000,0 0 10px #000}
+
+/* thước đặt ngược: mỗi cung nằm đúng trên một vết khắc */
+#beam.flip .ends{display:flex;justify-content:space-between;font-size:calc(24px*var(--u));color:#d6c6a8;padding:0 calc(43px*var(--u)) calc(10px*var(--u))}
+#beam.flip .ruler{margin:0 calc(40px*var(--u))}
+#beam.flip .cung,#beam.flip .notch{width:calc(124px*var(--u));flex:none}
+#beam.flip .cung{height:calc(110px*var(--u))}
+#beam.flip .cung span{font-size:calc(34px*var(--u))}
+#beam.flip #notches{gap:0}
+#beamRuler:empty{display:none}
+/* khắc chữ */
+#carveLines{width:calc(1120px*var(--u));padding:calc(26px*var(--u)) calc(44px*var(--u));background:linear-gradient(#9a7040,#74512a);border:calc(3px*var(--u)) solid #3d2a14;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.cl{position:relative;padding:calc(11px*var(--u)) 0;font-size:calc(31px*var(--u));font-weight:600;line-height:1.35;white-space:nowrap;border-bottom:calc(1px*var(--u)) solid rgba(40,22,8,.25);pointer-events:none}
+.cl:last-child{border-bottom:0}
+.cl span{display:inline-block}
+.cl .ghost{color:rgba(40,22,8,.2)}
+.cl.now .ghost{color:rgba(40,22,8,.5)}
+.cl .cut{position:absolute;left:0;top:calc(11px*var(--u));color:#1a0d05;text-shadow:0 calc(1.5px*var(--u)) 0 rgba(255,220,160,.4)}
+#carveNote{min-height:3em;display:flex;align-items:center;font-style:italic}
+#carveOk:disabled{opacity:.4;cursor:default}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+#beam.flip .ruler{background:linear-gradient(#cfa56a,#b98d52)}
+#beam.flip .cung.good span{color:#7a120b}
+#carveLines{background:linear-gradient(#b98d54,#a57a44)}
+.cl .ghost{color:rgba(40,22,8,.5)}
+.cl.now .ghost{color:rgba(40,22,8,.72)}
